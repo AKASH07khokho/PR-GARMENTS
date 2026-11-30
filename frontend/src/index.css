@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: #0E0E0E;
+    background-color: #F8F5F0;
+    background-image:
+      radial-gradient(at 15% 10%, rgba(197, 155, 39, 0.10) 0px, transparent 45%),
+      radial-gradient(at 85% 25%, rgba(139, 38, 53, 0.08) 0px, transparent 45%),
+      radial-gradient(at 50% 80%, rgba(27, 77, 62, 0.08) 0px, transparent 50%),
+      radial-gradient(#D8CEB8 0.75px, transparent 0.75px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4, .font-serif {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+  }
+}
+
+.text-atelier-gradient {
+  background: linear-gradient(135deg, #0E0E0E 0%, #8B2635 45%, #C59B27 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

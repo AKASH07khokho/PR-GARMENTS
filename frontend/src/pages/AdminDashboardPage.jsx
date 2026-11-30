@@ -1,0 +1,203 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Package, ShoppingCart, Users, IndianRupee, Plus, Trash2, AlertTriangle } from 'lucide-react';
+import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
+
+export default function AdminDashboardPage() {
+  const { isAdmin } = useAuth();
+  const navigate = useNavigate();
+
+  const [stats, setStats] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [tab, setTab] = useState('overview');
+  const [newProd, setNewProd] = useState({ name: '', price: '', discount_price: '', category_id: '1', stock_quantity: '25', description: '', images: '' });
+
+  useEffect(() => {
+    if (!isAdmin) {
+      navigate('/login');
+      return;
+    }
+    loadAll();
+  }, [isAdmin]);
+
+  const loadAll = async () => {
+    const [d, p, o] = await Promise.all([
+      api.get('/admin/dashboard'),
+      api.get('/products?per_page=50'),
+      api.get('/admin/orders'),
+    ]);
+    setStats(d.data);
+    setProducts(p.data.products || []);
+    setOrders(o.data.orders || []);
+  };
+
+  const handleAddProduct = async (e) => {
+    e.preventDefault();
+    await api.post('/products', {
+      ...newProd,
+      price: Number(newProd.price),
+      discount_price: newProd.discount_price ? Number(newProd.discount_price) : null,
+      category_id: Number(newProd.category_id),
+      stock_quantity: Number(newProd.stock_quantity),
+      images: newProd.images ? [newProd.images] : ['https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80'],
+    });
+    setNewProd({ name: '', price: '', discount_price: '', category_id: '1', stock_quantity: '25', description: '', images: '' });
+    loadAll();
+  };
+
+  const handleDeleteProduct = async (id) => {
+    await api.delete(`/products/${id}`);
+    loadAll();
+  };
+
+  const handleOrderStatus = async (orderId, order_status) => {
+    await api.put(`/admin/orders/${orderId}/status`, { order_status });
+    loadAll();
+  };
+
+  if (!stats) return <div className="p-12 text-center text-sm uppercase tracking-widest">Loading Admin Atelier...</div>;
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6DEC8] pb-6 mb-8">
+        <div>
+          <p className="text-xs uppercase tracking-[0.25em] text-neutral-500">Administration</p>
+          <h1 className="font-serif text-3xl mt-1">PR GARMENTS Dashboard</h1>
+        </div>
+        <div className="flex gap-2">
+          {['overview', 'products', 'orders'].map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`px-4 py-2 text-xs uppercase tracking-widest border ${
+                tab === t ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]' : 'bg-white border-[#E6DEC8]'
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {tab === 'overview' && (
+        <div className="space-y-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="bg-white border border-[#E6DEC8] p-6">
+              <IndianRupee className="w-5 h-5 text-neutral-500 mb-3" />
+              <p className="text-xs uppercase tracking-widest text-neutral-500">Total Sales</p>
+              <p className="font-serif text-2xl mt-1">₹{stats.total_sales}</p>
+            </div>
+            <div className="bg-white border border-[#E6DEC8] p-6">
+              <ShoppingCart className="w-5 h-5 text-neutral-500 mb-3" />
+              <p className="text-xs uppercase tracking-widest text-neutral-500">Total Orders</p>
+              <p className="font-serif text-2xl mt-1">{stats.total_orders}</p>
+            </div>
+            <div className="bg-white border border-[#E6DEC8] p-6">
+              <Users className="w-5 h-5 text-neutral-500 mb-3" />
+              <p className="text-xs uppercase tracking-widest text-neutral-500">Total Customers</p>
+              <p className="font-serif text-2xl mt-1">{stats.total_customers}</p>
+            </div>
+            <div className="bg-white border border-[#E6DEC8] p-6">
+              <Package className="w-5 h-5 text-neutral-500 mb-3" />
+              <p className="text-xs uppercase tracking-widest text-neutral-500">Total Products</p>
+              <p className="font-serif text-2xl mt-1">{stats.total_products}</p>
+            </div>
+          </div>
+
+          {/* Monthly Sales Chart */}
+          <div className="bg-white border border-[#E6DEC8] p-6">
+            <h2 className="font-serif text-xl mb-6">Monthly Revenue Analytics</h2>
+            <div className="flex items-end gap-4 h-44 pt-4">
+              {stats.monthly_sales.map((m) => (
+                <div key={m.month} className="flex-1 flex flex-col items-center gap-2">
+                  <div
+                    className="w-full bg-[#0E0E0E] transition-all"
+                    style={{ height: `${Math.min(100, (m.revenue / 100000) * 100)}%` }}
+                    title={`₹${m.revenue}`}
+                  />
+                  <span className="text-xs uppercase tracking-wider text-neutral-600">{m.month}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {stats.low_stock_products?.length > 0 && (
+            <div className="bg-amber-50 border border-amber-200 p-6">
+              <h3 className="font-serif text-lg flex items-center gap-2 text-amber-900 mb-3">
+                <AlertTriangle className="w-5 h-5" /> Low Stock Alerts
+              </h3>
+              <div className="space-y-1 text-sm text-amber-800">
+                {stats.low_stock_products.map((p) => (
+                  <p key={p.id}>{p.name} ({p.sku}) — Only {p.stock_quantity} left</p>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'products' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <form onSubmit={handleAddProduct} className="bg-white border border-[#E6DEC8] p-6 space-y-3 h-fit">
+            <h2 className="font-serif text-xl mb-2 flex items-center gap-2"><Plus className="w-4 h-4" /> Add Product</h2>
+            <input value={newProd.name} onChange={(e) => setNewProd({ ...newProd, name: e.target.value })} placeholder="Product Name" className="w-full border border-[#E6DEC8] px-3 py-2 text-sm" required />
+            <div className="grid grid-cols-2 gap-2">
+              <input type="number" value={newProd.price} onChange={(e) => setNewProd({ ...newProd, price: e.target.value })} placeholder="Price (₹)" className="border border-[#E6DEC8] px-3 py-2 text-sm" required />
+              <input type="number" value={newProd.discount_price} onChange={(e) => setNewProd({ ...newProd, discount_price: e.target.value })} placeholder="Discount Price" className="border border-[#E6DEC8] px-3 py-2 text-sm" />
+            </div>
+            <select value={newProd.category_id} onChange={(e) => setNewProd({ ...newProd, category_id: e.target.value })} className="w-full border border-[#E6DEC8] px-3 py-2 text-sm">
+              <option value="1">Men</option>
+              <option value="2">Women</option>
+              <option value="3">Kids</option>
+            </select>
+            <input type="number" value={newProd.stock_quantity} onChange={(e) => setNewProd({ ...newProd, stock_quantity: e.target.value })} placeholder="Stock Quantity" className="w-full border border-[#E6DEC8] px-3 py-2 text-sm" />
+            <input value={newProd.images} onChange={(e) => setNewProd({ ...newProd, images: e.target.value })} placeholder="Image URL" className="w-full border border-[#E6DEC8] px-3 py-2 text-sm" />
+            <textarea value={newProd.description} onChange={(e) => setNewProd({ ...newProd, description: e.target.value })} placeholder="Description" rows={3} className="w-full border border-[#E6DEC8] px-3 py-2 text-sm" />
+            <button type="submit" className="w-full bg-[#0E0E0E] text-white py-2.5 text-xs uppercase tracking-widest">Create Product</button>
+          </form>
+
+          <div className="lg:col-span-2 space-y-3">
+            {products.map((p) => (
+              <div key={p.id} className="bg-white border border-[#E6DEC8] p-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <img src={p.images?.[0]?.image_url} alt="" className="w-12 h-14 object-cover bg-[#F8F5F0]" />
+                  <div>
+                    <p className="font-serif text-base">{p.name}</p>
+                    <p className="text-xs text-neutral-500">₹{p.discount_price || p.price} • Stock: {p.stock_quantity} • {p.sku}</p>
+                  </div>
+                </div>
+                <button onClick={() => handleDeleteProduct(p.id)} className="p-2 text-neutral-400 hover:text-red-600">
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tab === 'orders' && (
+        <div className="space-y-3">
+          {orders.map((o) => (
+            <div key={o.id} className="bg-white border border-[#E6DEC8] p-5 flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase tracking-widest text-neutral-500">#{o.order_number} • {o.customer_name}</p>
+                <p className="text-sm font-medium mt-1">₹{o.total_amount} • {o.payment_method} ({o.payment_status})</p>
+              </div>
+              <select
+                value={o.order_status}
+                onChange={(e) => handleOrderStatus(o.id, e.target.value)}
+                className="border border-[#E6DEC8] px-3 py-2 text-xs uppercase tracking-wider"
+              >
+                {['Pending', 'Confirmed', 'Processing', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled', 'Returned'].map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
