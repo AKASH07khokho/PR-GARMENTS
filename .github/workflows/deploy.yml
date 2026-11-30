@@ -28,7 +28,7 @@ jobs:
         working-directory: frontend
         run: |
           npm install
-          npx vite build
+          npx vite build --base=/PR-GARMENTS/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
