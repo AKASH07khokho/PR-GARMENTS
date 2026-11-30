@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import ProductCard from '../components/ProductCard';
+import { FALLBACK_PRODUCTS } from '../data/fallbackProducts';
 
 export default function ShopPage({ presetCategory = 'all', title = 'All Collections', newArrivalOnly = false, bestSellerOnly = false }) {
   const [searchParams] = useSearchParams();
@@ -34,7 +35,13 @@ export default function ShopPage({ presetCategory = 'all', title = 'All Collecti
         setProducts(data.products || []);
         setError('');
       })
-      .catch(() => setError('Unable to connect to the backend server. Make sure Flask is running on port 5000.'))
+      .catch(() => {
+        let list = [...FALLBACK_PRODUCTS];
+        if (category && category !== 'all') list = list.filter((p) => p.category_slug === category.toLowerCase());
+        if (search) list = list.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
+        setProducts(list);
+        setError('');
+      })
       .finally(() => setLoading(false));
   }, [category, size, color, sort, search, newArrivalOnly, bestSellerOnly]);
 

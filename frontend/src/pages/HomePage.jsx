@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Star } from 'lucide-react';
 import api from '../services/api';
 import ProductCard from '../components/ProductCard';
+import { FALLBACK_PRODUCTS } from '../data/fallbackProducts';
 
 export default function HomePage() {
   const [newArrivals, setNewArrivals] = useState([]);
@@ -27,6 +28,13 @@ export default function HomePage() {
         setMenProducts(men.data.products || []);
         setWomenProducts(women.data.products || []);
         setKidsProducts(kids.data.products || []);
+      })
+      .catch(() => {
+        setNewArrivals(FALLBACK_PRODUCTS.slice(0, 8));
+        setBestSellers(FALLBACK_PRODUCTS.slice(8, 12));
+        setMenProducts(FALLBACK_PRODUCTS.filter((p) => p.category_slug === 'men').slice(0, 4));
+        setWomenProducts(FALLBACK_PRODUCTS.filter((p) => p.category_slug === 'women').slice(0, 4));
+        setKidsProducts(FALLBACK_PRODUCTS.filter((p) => p.category_slug === 'kids').slice(0, 4));
       })
       .finally(() => setLoading(false));
   }, []);
