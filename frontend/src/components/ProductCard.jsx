@@ -3,10 +3,15 @@ import { Heart, ShoppingBag, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 
+const resolveImg = (url) => {
+  if (!url) return 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80';
+  return url.startsWith('/images/') ? `${import.meta.env.BASE_URL}${url.slice(1)}` : url;
+};
+
 export default function ProductCard({ product }) {
   const { addToCart, addToWishlist } = useCart();
   const navigate = useNavigate();
-  const primaryImage = product.images?.[0]?.image_url || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80';
+  const primaryImage = resolveImg(product.images?.[0]?.image_url);
   const displayPrice = product.discount_price || product.price;
   const hasDiscount = product.discount_price && product.discount_price < product.price;
 
@@ -38,7 +43,7 @@ export default function ProductCard({ product }) {
         />
         {product.images?.[1]?.image_url && (
           <img
-            src={product.images[1].image_url}
+            src={resolveImg(product.images[1].image_url)}
             alt={`${product.name} alternate view`}
             className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-700"
           />

@@ -31,24 +31,25 @@ export default function HomePage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const base = import.meta.env.BASE_URL;
   const collections = [
     {
       title: 'Men',
       subtitle: 'Tailored Essentials',
       to: '/men',
-      img: '/images/tees/tee1.jpg',
+      img: `${base}images/tees/tee1.jpg`,
     },
     {
       title: 'Women',
       subtitle: 'Modern Elegance',
       to: '/women',
-      img: '/images/women/saree2.jpg',
+      img: `${base}images/women/saree2.jpg`,
     },
     {
       title: 'Kids',
       subtitle: 'Organic Comfort',
       to: '/kids',
-      img: '/images/kids/kid3.jpg',
+      img: `${base}images/kids/kid3.jpg`,
     },
   ];
 
