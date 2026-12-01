@@ -28,6 +28,14 @@ def create_app():
     app.register_blueprint(order_bp)
     app.register_blueprint(admin_bp)
 
+    @app.route("/", methods=["GET"])
+    def index():
+        return jsonify({
+            "status": "running",
+            "brand": "PR GARMENTS API",
+            "endpoints": ["/api/health", "/api/products", "/api/admin/pr-garments"],
+        }), 200
+
     @app.route("/api/health", methods=["GET"])
     def health():
         return jsonify({"status": "ok", "brand": "PR GARMENTS"}), 200
