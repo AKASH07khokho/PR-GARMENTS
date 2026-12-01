@@ -11,6 +11,7 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [prUsers, setPrUsers] = useState([]);
   const [tab, setTab] = useState('overview');
   const [newProd, setNewProd] = useState({ name: '', price: '', discount_price: '', category_id: '1', stock_quantity: '25', description: '', images: '' });
 
@@ -23,14 +24,16 @@ export default function AdminDashboardPage() {
   }, [isAdmin]);
 
   const loadAll = async () => {
-    const [d, p, o] = await Promise.all([
+    const [d, p, o, u] = await Promise.all([
       api.get('/admin/dashboard'),
       api.get('/products?per_page=50'),
       api.get('/admin/orders'),
+      api.get('/admin/pr-garments'),
     ]);
     setStats(d.data);
     setProducts(p.data.products || []);
     setOrders(o.data.orders || []);
+    setPrUsers(u.data.pr_garments || []);
   };
 
   const handleAddProduct = async (e) => {
@@ -67,7 +70,7 @@ export default function AdminDashboardPage() {
           <h1 className="font-serif text-3xl mt-1">PR GARMENTS Dashboard</h1>
         </div>
         <div className="flex gap-2">
-          {['overview', 'products', 'orders'].map((t) => (
+          {['overview', 'products', 'orders', 'users'].map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -196,6 +199,31 @@ export default function AdminDashboardPage() {
               </select>
             </div>
           ))}
+        </div>
+      )}
+
+      {tab === 'users' && (
+        <div className="bg-white border border-[#E6DEC8] overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-[#F8F5F0] border-b border-[#E6DEC8] text-xs uppercase tracking-wider">
+              <tr>
+                <th className="p-4">Name</th>
+                <th className="p-4">Email</th>
+                <th className="p-4">Phone Number</th>
+                <th className="p-4">Verified</th>
+              </tr>
+            </thead>
+            <tbody>
+              {prUsers.map((u) => (
+                <tr key={u.id} className="border-b border-[#E6DEC8]/60">
+                  <td className="p-4 font-medium">{u.name}</td>
+                  <td className="p-4">{u.email}</td>
+                  <td className="p-4">{u.number}</td>
+                  <td className="p-4">{u.verified ? '✅ Verified' : 'Pending'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>
