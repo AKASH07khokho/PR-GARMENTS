@@ -10,7 +10,8 @@ export default function CheckoutPage() {
   const [shippingAddress, setShippingAddress] = useState('');
   const [billingAddress, setBillingAddress] = useState('');
   const [sameAsShipping, setSameAsShipping] = useState(true);
-  const [paymentMethod, setPaymentMethod] = useState('COD');
+  const [paymentMethod, setPaymentMethod] = useState('UPI_QR');
+  const [utrNumber, setUtrNumber] = useState('');
   const [couponCode, setCouponCode] = useState('');
   const [discount, setDiscount] = useState(0);
   const [couponMsg, setCouponMsg] = useState('');
@@ -103,18 +104,41 @@ export default function CheckoutPage() {
 
           <div className="bg-white border border-[#E6DEC8] p-6">
             <h2 className="font-serif text-xl mb-4">Payment Method</h2>
-            <div className="space-y-3">
-              <label className="flex items-center gap-3 border border-[#E6DEC8] p-4 cursor-pointer">
+            <div className="space-y-4">
+              <label className="flex items-start gap-3 border border-[#E6DEC8] p-4 cursor-pointer">
                 <input
                   type="radio"
                   name="payment"
-                  value="COD"
-                  checked={paymentMethod === 'COD'}
-                  onChange={() => setPaymentMethod('COD')}
+                  value="UPI_QR"
+                  checked={paymentMethod === 'UPI_QR'}
+                  onChange={() => setPaymentMethod('UPI_QR')}
+                  className="mt-1"
                 />
-                <div>
-                  <p className="text-sm font-medium">Cash on Delivery (COD)</p>
-                  <p className="text-xs text-neutral-500">Pay in cash or UPI upon delivery</p>
+                <div className="flex-1">
+                  <p className="text-sm font-medium">UPI QR Scanner Payment (Instant Verification)</p>
+                  <p className="text-xs text-neutral-500 mb-3">Scan & Pay using any UPI app (GPay, PhonePe, Paytm, CUB mBank)</p>
+                  {paymentMethod === 'UPI_QR' && (
+                    <div className="bg-[#F8F5F0] border border-[#E6DEC8] p-4 flex flex-col sm:flex-row items-center gap-5">
+                      <img
+                        src={`${import.meta.env.BASE_URL}images/qr-payment.jpg`}
+                        alt="PR GARMENTS UPI QR Scanner"
+                        className="w-44 h-auto border border-[#E6DEC8] bg-white p-1"
+                      />
+                      <div className="space-y-2 text-xs">
+                        <p className="font-semibold text-sm text-[#0E0E0E]">UPI ID: Vaishnudevi19@cub</p>
+                        <p className="text-neutral-600">Account Name: Mr Surendar Ramanujam</p>
+                        <p className="text-neutral-600">Amount to Pay: <span className="font-semibold text-[#0E0E0E]">₹{finalTotal.toFixed(2)}</span></p>
+                        <input
+                          type="text"
+                          value={utrNumber}
+                          onChange={(e) => setUtrNumber(e.target.value)}
+                          placeholder="Enter 12-digit UPI UTR / Ref No."
+                          className="w-full bg-white border border-[#E6DEC8] px-3 py-2 text-xs mt-2 focus:outline-none"
+                          required
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               </label>
               <label className="flex items-center gap-3 border border-[#E6DEC8] p-4 cursor-pointer">

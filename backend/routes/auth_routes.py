@@ -1,9 +1,59 @@
+import random
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from models import db, bcrypt
-from models.models import User, UserAddress
+from models.models import User, UserAddress, PRGarmentsData
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
+
+@auth_bp.route("/send-otp", methods=["POST"])
+def send_otp():
+    data = request.get_json() or {}
+    name = (data.get("name") or "").strip()
+    number = (data.get("number") or "").strip()
+    if not name or len(number) < 10:
+        return jsonify({"error": "Valid name and 10-digit phone number are required"}), 400
+
+    otp = str(random.randint(100000, 999999))
+    record = PRGarmentsData.query.filter_by(number=number).first()
+    if not record:
+        record = PRGarmentsData(name=name, number=number, otp_code=otp, verified=False)
+        db.session.add(record)
+    else:
+        record.name = name
+        record.otp_code = otp
+    db.session.commit()
+
+    return jsonify({"message": "OTP generated successfully", "otp": otp, "record": record.to_dict()}), 200
+
+@auth_bp.route("/verify-otp", methods=["POST"])
+def verify_otp():
+    data = request.get_json() or {}
+    number = (data.get("number") or "").strip()
+    otp = (data.get("otp") or "").strip()
+
+    record = PRGarmentsData.query.filter_by(number=number).first()
+    if not record or record.otp_code != otp:
+        return jsonify({"error": "Invalid OTP"}), 401
+
+    record.verified = True
+    record.otp_code = None
+
+    email = f"{number}@prgarments.local"
+    user = User.query.filter_by(email=email).first()
+    if not user:
+        user = User(
+            name=record.name,
+            email=email,
+            phone=number,
+            password_hash=bcrypt.generate_password_hash(number).decode("utf-8"),
+            role="customer",
+        )
+        db.session.add(user)
+    db.session.commit()
+
+    token = create_access_token(identity=str(user.id), additional_claims={"role": user.role})
+    return jsonify({"message": "Login successful", "token": token, "user": user.to_dict(), "record": record.to_dict()}), 200
 
 @auth_bp.route("/register", methods=["POST"])
 def register():

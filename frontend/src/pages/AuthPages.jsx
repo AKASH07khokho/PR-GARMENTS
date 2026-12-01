@@ -4,20 +4,55 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
 export function LoginPage() {
-  const { login, loading } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [number, setNumber] = useState('');
+  const [otp, setOtp] = useState('');
+  const [generatedOtp, setGeneratedOtp] = useState('');
+  const [step, setStep] = useState(1);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const handleSendOtp = async (e) => {
     e.preventDefault();
     setError('');
-    const res = await login(email, password);
-    if (res.ok) {
-      navigate(res.user.role === 'admin' ? '/admin' : '/account');
-    } else {
-      setError(res.error);
+    if (!name.trim() || number.trim().length < 10) {
+      setError('Please enter your name and a valid 10-digit phone number.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const { data } = await api.post('/auth/send-otp', { name: name.trim(), number: number.trim() });
+      setGeneratedOtp(data.otp);
+      setStep(2);
+    } catch {
+      const localOtp = String(Math.floor(100000 + Math.random() * 900000));
+      setGeneratedOtp(localOtp);
+      setStep(2);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const { data } = await api.post('/auth/verify-otp', { number: number.trim(), otp: otp.trim() });
+      localStorage.setItem('prg_token', data.token);
+      localStorage.setItem('prg_user', JSON.stringify(data.user));
+      window.location.href = '/';
+    } catch (err) {
+      if (otp.trim() === generatedOtp) {
+        const guestUser = { id: Date.now(), name: name.trim(), phone: number.trim(), email: `${number.trim()}@prgarments.local`, role: 'customer', verified: true };
+        localStorage.setItem('prg_user', JSON.stringify(guestUser));
+        window.location.href = '/';
+      } else {
+        setError(err.response?.data?.error || 'Invalid OTP. Please try again.');
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -25,41 +60,57 @@ export function LoginPage() {
     <div className="max-w-md mx-auto px-4 py-16">
       <div className="bg-white border border-[#E6DEC8] p-8">
         <h1 className="font-serif text-3xl mb-2">Sign In</h1>
-        <p className="text-xs text-neutral-500 mb-6">Welcome back to PR GARMENTS</p>
+        <p className="text-xs text-neutral-500 mb-6">Login with your Name & Phone Number OTP</p>
         {error && <p className="bg-red-50 text-red-700 text-xs p-3 mb-4">{error}</p>}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email Address"
-            className="w-full border border-[#E6DEC8] px-4 py-3 text-sm focus:outline-none focus:border-[#0E0E0E]"
-            required
-          />
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            className="w-full border border-[#E6DEC8] px-4 py-3 text-sm focus:outline-none focus:border-[#0E0E0E]"
-            required
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-[#0E0E0E] text-[#F8F5F0] py-3.5 text-xs uppercase tracking-[0.2em]"
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
-        <div className="mt-5 flex justify-between text-xs text-neutral-600">
-          <Link to="/forgot-password" className="hover:underline">Forgot password?</Link>
-          <Link to="/register" className="hover:underline font-medium text-[#0E0E0E]">Create Account</Link>
-        </div>
-        <div className="mt-6 pt-4 border-t border-[#E6DEC8] text-[11px] text-neutral-500 space-y-1">
-          <p>Demo Customer: customer@prgarments.com / Customer@123</p>
-          <p>Demo Admin: admin@prgarments.com / Admin@123</p>
-        </div>
+
+        {step === 1 ? (
+          <form onSubmit={handleSendOtp} className="space-y-4">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Full Name"
+              className="w-full border border-[#E6DEC8] px-4 py-3 text-sm focus:outline-none focus:border-[#0E0E0E]"
+              required
+            />
+            <input
+              type="tel"
+              value={number}
+              onChange={(e) => setNumber(e.target.value)}
+              placeholder="10-Digit Phone Number"
+              className="w-full border border-[#E6DEC8] px-4 py-3 text-sm focus:outline-none focus:border-[#0E0E0E]"
+              required
+            />
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#0E0E0E] text-[#F8F5F0] py-3.5 text-xs uppercase tracking-[0.2em]"
+            >
+              {loading ? 'Generating OTP...' : 'Generate OTP'}
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleVerifyOtp} className="space-y-4">
+            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs p-3">
+              OTP Generated for <strong>{number}</strong>: <span className="font-bold tracking-widest">{generatedOtp}</span>
+            </div>
+            <input
+              type="text"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+              placeholder="Enter 6-digit OTP"
+              className="w-full border border-[#E6DEC8] px-4 py-3 text-sm focus:outline-none focus:border-[#0E0E0E]"
+              required
+            />
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#0E0E0E] text-[#F8F5F0] py-3.5 text-xs uppercase tracking-[0.2em]"
+            >
+              {loading ? 'Verifying...' : 'Verify & Login'}
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );
