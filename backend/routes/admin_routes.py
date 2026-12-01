@@ -119,3 +119,10 @@ def sales_reports():
 def view_pr_garments_data():
     records = PRGarmentsData.query.order_by(PRGarmentsData.created_at.desc()).all()
     return jsonify({"pr_garments": [r.to_dict() for r in records]}), 200
+
+@admin_bp.route("/reset-db", methods=["POST"])
+@admin_required
+def reset_database():
+    db.drop_all()
+    db.create_all()
+    return jsonify({"message": "All database tables deleted and recreated cleanly."}), 200
