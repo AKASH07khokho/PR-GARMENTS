@@ -28,13 +28,18 @@ export default function Footer() {
           <p className="mt-4 text-sm text-neutral-400 leading-relaxed">
             Crafted for modern wardrobes. PR GARMENTS blends timeless minimalist silhouettes with breathable, ethically sourced fabrics.
           </p>
+          <div className="mt-4 text-xs text-neutral-400 space-y-1">
+            <p className="text-[#E6DEC8] font-medium">Owner: R. SURENDAR</p>
+            <p>No.86, Sri Sakthi Nagar, Vadakuthu, Gandhi Nagar (Po), Neyveli, Cuddalore - 607801.</p>
+            <p>Phone / Orders: 9791305883 • 9025611804</p>
+          </div>
           <a
-            href="https://wa.me/919876543210?text=Hello%20PR%20GARMENTS%2C%20I%20would%20like%20assistance."
+            href="https://wa.me/919791305883?text=Hello%20PR%20GARMENTS%2C%20I%20would%20like%20to%20place%20an%20order."
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 mt-5 text-xs uppercase tracking-widest border border-white/25 px-4 py-2 hover:bg-white hover:text-[#0E0E0E] transition-colors"
           >
-            <MessageCircle className="w-4 h-4" /> WhatsApp Concierge
+            <MessageCircle className="w-4 h-4" /> WhatsApp Order (9791305883)
           </a>
         </div>
 
