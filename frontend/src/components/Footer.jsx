@@ -29,8 +29,8 @@ export default function Footer() {
             Crafted for modern wardrobes. PR GARMENTS blends timeless minimalist silhouettes with breathable, ethically sourced fabrics.
           </p>
           <div className="mt-4 text-xs text-neutral-400 space-y-1">
-            <p className="text-[#E6DEC8] font-medium">Owner: R. SURENDAR</p>
-            <p>No.86, Sri Sakthi Nagar, Vadakuthu, Gandhi Nagar (Po), Neyveli, Cuddalore - 607801.</p>
+            <p className="text-[#E6DEC8] font-medium">Owner: R. Surendar</p>
+            <p className="capitalize">No.86, Sri Sakthi Nagar, Vadakuthu, Gandhi Nagar (Po), Neyveli, Cuddalore - 607801.</p>
             <p>Phone / Orders: 9791305883 • 9025611804</p>
           </div>
           <a

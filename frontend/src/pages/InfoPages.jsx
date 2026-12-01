@@ -20,10 +20,10 @@ export function AboutPage() {
 export function ContactPage() {
   return (
     <InfoLayout title="Contact Us" subtitle="Client Concierge">
-      <p><strong>Owner:</strong> R. SURENDAR</p>
+      <p><strong>Owner:</strong> R. Surendar</p>
       <p><strong>WhatsApp & Orders:</strong> <a href="https://wa.me/919791305883" target="_blank" rel="noreferrer" className="underline">+91 9791305883</a></p>
       <p><strong>Mobile Numbers:</strong> +91 9791305883 / +91 9025611804</p>
-      <p><strong>Atelier Address:</strong> No.86, Sri Sakthi Nagar, Vadakuthu, Gandhi Nagar (Po), Neyveli, Cuddalore - 607801.</p>
+      <p className="capitalize"><strong>Atelier Address:</strong> No.86, Sri Sakthi Nagar, Vadakuthu, Gandhi Nagar (Po), Neyveli, Cuddalore - 607801.</p>
     </InfoLayout>
   );
 }
