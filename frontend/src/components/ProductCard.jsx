@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, ShoppingBag, Star } from 'lucide-react';
+import { Heart, ShoppingBag, Star, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 
@@ -11,19 +12,22 @@ const resolveImg = (url) => {
 export default function ProductCard({ product }) {
   const { addToCart, addToWishlist } = useCart();
   const navigate = useNavigate();
+  const [added, setAdded] = useState(false);
   const primaryImage = resolveImg(product.images?.[0]?.image_url);
   const displayPrice = product.discount_price || product.price;
   const hasDiscount = product.discount_price && product.discount_price < product.price;
 
   const handleQuickAdd = async (e) => {
     e.preventDefault();
-    const res = await addToCart(product.id, 1, product.sizes?.[0] || 'M', product.colors?.[0] || 'Black');
-    if (res?.requireAuth) navigate('/login');
+    const res = await addToCart(product.id, 1, product.sizes?.[0] || 'M', product.colors?.[0] || 'Black', product);
+    if (res?.requireAuth) return navigate('/login');
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1500);
   };
 
   const handleWishlist = async (e) => {
     e.preventDefault();
-    const res = await addToWishlist(product.id);
+    const res = await addToWishlist(product.id, product);
     if (res?.requireAuth) navigate('/login');
   };
 
@@ -71,7 +75,7 @@ export default function ProductCard({ product }) {
           onClick={handleQuickAdd}
           className="absolute bottom-3 left-3 right-3 bg-[#0E0E0E]/90 text-[#F8F5F0] py-2.5 text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 hover:bg-[#0E0E0E]"
         >
-          <ShoppingBag className="w-3.5 h-3.5" /> Quick Add
+          {added ? <><Check className="w-3.5 h-3.5" /> Added to Bag</> : <><ShoppingBag className="w-3.5 h-3.5" /> Quick Add</>}
         </button>
       </Link>
 

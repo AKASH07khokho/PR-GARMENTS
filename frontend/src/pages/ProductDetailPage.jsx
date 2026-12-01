@@ -5,6 +5,7 @@ import api from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import ProductCard from '../components/ProductCard';
+import { FALLBACK_PRODUCTS } from '../data/fallbackProducts';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -23,14 +24,24 @@ export default function ProductDetailPage() {
   const [reviewRating, setReviewRating] = useState(5);
 
   useEffect(() => {
-    api.get(`/products/${id}`).then(({ data }) => {
-      setProduct(data.product);
-      setReviews(data.reviews || []);
-      setRelated(data.related_products || []);
-      setSize(data.product.sizes?.[0] || 'M');
-      setColor(data.product.colors?.[0] || 'Black');
-      setSelectedImage(0);
-    });
+    api.get(`/products/${id}`)
+      .then(({ data }) => {
+        setProduct(data.product);
+        setReviews(data.reviews || []);
+        setRelated(data.related_products || []);
+        setSize(data.product.sizes?.[0] || 'M');
+        setColor(data.product.colors?.[0] || 'Black');
+        setSelectedImage(0);
+      })
+      .catch(() => {
+        const found = FALLBACK_PRODUCTS.find((p) => p.id === Number(id)) || FALLBACK_PRODUCTS[0];
+        setProduct(found);
+        setReviews([]);
+        setRelated(FALLBACK_PRODUCTS.filter((p) => p.category_slug === found.category_slug && p.id !== found.id).slice(0, 4));
+        setSize(found.sizes?.[0] || 'M');
+        setColor(found.colors?.[0] || 'Black');
+        setSelectedImage(0);
+      });
   }, [id]);
 
   if (!product) {
