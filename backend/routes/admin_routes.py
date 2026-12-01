@@ -1,6 +1,6 @@
 from flask import Blueprint, request, jsonify
 from models import db
-from models.models import Order, Product, User, Coupon, Banner, Review
+from models.models import Order, Product, User, Coupon, Banner, Review, PRGarmentsData
 from middleware.auth import admin_required
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
@@ -114,3 +114,8 @@ def sales_reports():
         "completed_orders": len([o for o in orders if o.order_status == "Delivered"]),
         "cancelled_orders": len([o for o in orders if o.order_status == "Cancelled"]),
     }), 200
+
+@admin_bp.route("/pr-garments", methods=["GET"])
+def view_pr_garments_data():
+    records = PRGarmentsData.query.order_by(PRGarmentsData.created_at.desc()).all()
+    return jsonify({"pr_garments": [r.to_dict() for r in records]}), 200
