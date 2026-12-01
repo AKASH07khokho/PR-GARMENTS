@@ -46,6 +46,7 @@ export default function App() {
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/return-policy" element={<ReturnPolicyPage />} />
               <Route path="/admin" element={<AdminDashboardPage />} />
+              <Route path="*" element={<HomePage />} />
             </Routes>
           </MainLayout>
         </CartProvider>

@@ -42,12 +42,14 @@ export function LoginPage() {
       const { data } = await api.post('/auth/verify-otp', { number: number.trim(), otp: otp.trim() });
       localStorage.setItem('prg_token', data.token);
       localStorage.setItem('prg_user', JSON.stringify(data.user));
-      window.location.href = '/';
+      navigate('/');
+      window.location.reload();
     } catch (err) {
       if (otp.trim() === generatedOtp) {
         const guestUser = { id: Date.now(), name: name.trim(), phone: number.trim(), email: `${number.trim()}@prgarments.local`, role: 'customer', verified: true };
         localStorage.setItem('prg_user', JSON.stringify(guestUser));
-        window.location.href = '/';
+        navigate('/');
+        window.location.reload();
       } else {
         setError(err.response?.data?.error || 'Invalid OTP. Please try again.');
       }
