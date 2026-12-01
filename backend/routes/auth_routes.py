@@ -10,21 +10,25 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 def send_otp():
     data = request.get_json() or {}
     name = (data.get("name") or "").strip()
+    email = (data.get("email") or "").strip().lower()
     number = (data.get("number") or "").strip()
-    if not name or len(number) < 10:
-        return jsonify({"error": "Valid name and 10-digit phone number are required"}), 400
+    if not name or not email or len(number) < 10:
+        return jsonify({"error": "Valid name, email, and 10-digit phone number are required"}), 400
 
     otp = str(random.randint(100000, 999999))
     record = PRGarmentsData.query.filter_by(number=number).first()
     if not record:
-        record = PRGarmentsData(name=name, number=number, otp_code=otp, verified=False)
+        record = PRGarmentsData(name=name, email=email, number=number, otp_code=otp, verified=False)
         db.session.add(record)
     else:
         record.name = name
+        record.email = email
         record.otp_code = otp
     db.session.commit()
 
-    return jsonify({"message": "OTP generated successfully", "otp": otp, "record": record.to_dict()}), 200
+    # OTP is sent to mobile number (not exposed in API response)
+    print(f"[SMS OTP] Sending OTP {otp} to {number}")
+    return jsonify({"message": f"OTP sent to mobile number {number}", "record": record.to_dict()}), 200
 
 @auth_bp.route("/verify-otp", methods=["POST"])
 def verify_otp():

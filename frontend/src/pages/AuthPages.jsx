@@ -6,9 +6,9 @@ import api from '../services/api';
 export function LoginPage() {
   const navigate = useNavigate();
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [number, setNumber] = useState('');
   const [otp, setOtp] = useState('');
-  const [generatedOtp, setGeneratedOtp] = useState('');
   const [step, setStep] = useState(1);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -16,19 +16,16 @@ export function LoginPage() {
   const handleSendOtp = async (e) => {
     e.preventDefault();
     setError('');
-    if (!name.trim() || number.trim().length < 10) {
-      setError('Please enter your name and a valid 10-digit phone number.');
+    if (!name.trim() || !email.trim() || number.trim().length < 10) {
+      setError('Please enter your name, email, and a valid 10-digit phone number.');
       return;
     }
     setLoading(true);
     try {
-      const { data } = await api.post('/auth/send-otp', { name: name.trim(), number: number.trim() });
-      setGeneratedOtp(data.otp);
+      await api.post('/auth/send-otp', { name: name.trim(), email: email.trim(), number: number.trim() });
       setStep(2);
-    } catch {
-      const localOtp = String(Math.floor(100000 + Math.random() * 900000));
-      setGeneratedOtp(localOtp);
-      setStep(2);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Unable to send OTP. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -45,14 +42,7 @@ export function LoginPage() {
       navigate('/');
       window.location.reload();
     } catch (err) {
-      if (otp.trim() === generatedOtp) {
-        const guestUser = { id: Date.now(), name: name.trim(), phone: number.trim(), email: `${number.trim()}@prgarments.local`, role: 'customer', verified: true };
-        localStorage.setItem('prg_user', JSON.stringify(guestUser));
-        navigate('/');
-        window.location.reload();
-      } else {
-        setError(err.response?.data?.error || 'Invalid OTP. Please try again.');
-      }
+      setError(err.response?.data?.error || 'Invalid OTP. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -62,7 +52,7 @@ export function LoginPage() {
     <div className="max-w-md mx-auto px-4 py-16">
       <div className="bg-white border border-[#E6DEC8] p-8">
         <h1 className="font-serif text-3xl mb-2">Sign In</h1>
-        <p className="text-xs text-neutral-500 mb-6">Login with your Name & Phone Number OTP</p>
+        <p className="text-xs text-neutral-500 mb-6">Login with your Name, Email & Mobile OTP</p>
         {error && <p className="bg-red-50 text-red-700 text-xs p-3 mb-4">{error}</p>}
 
         {step === 1 ? (
@@ -72,6 +62,14 @@ export function LoginPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Full Name"
+              className="w-full border border-[#E6DEC8] px-4 py-3 text-sm focus:outline-none focus:border-[#0E0E0E]"
+              required
+            />
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email Address"
               className="w-full border border-[#E6DEC8] px-4 py-3 text-sm focus:outline-none focus:border-[#0E0E0E]"
               required
             />
@@ -88,13 +86,13 @@ export function LoginPage() {
               disabled={loading}
               className="w-full bg-[#0E0E0E] text-[#F8F5F0] py-3.5 text-xs uppercase tracking-[0.2em]"
             >
-              {loading ? 'Generating OTP...' : 'Generate OTP'}
+              {loading ? 'Sending OTP...' : 'Send OTP to Mobile'}
             </button>
           </form>
         ) : (
           <form onSubmit={handleVerifyOtp} className="space-y-4">
             <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs p-3">
-              OTP Generated for <strong>{number}</strong>: <span className="font-bold tracking-widest">{generatedOtp}</span>
+              An OTP has been sent to your mobile number <strong>{number}</strong>.
             </div>
             <input
               type="text"

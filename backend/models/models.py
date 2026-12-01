@@ -353,9 +353,10 @@ class Banner(db.Model):
         }
 
 class PRGarmentsData(db.Model):
-    __tablename__ = "pr_garments_data"
+    __tablename__ = "pr_garments"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(150), nullable=False)
     number = db.Column(db.String(20), unique=True, nullable=False, index=True)
     otp_code = db.Column(db.String(10))
     verified = db.Column(db.Boolean, default=False)
@@ -365,6 +366,7 @@ class PRGarmentsData(db.Model):
         return {
             "id": self.id,
             "name": self.name,
+            "email": self.email,
             "number": self.number,
             "verified": self.verified,
             "created_at": self.created_at.isoformat() if self.created_at else None,
