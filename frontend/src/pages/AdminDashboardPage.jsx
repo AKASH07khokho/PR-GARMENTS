@@ -121,20 +121,51 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          {/* Monthly Sales Chart */}
-          <div className="bg-white border border-[#E6DEC8] p-6">
-            <h2 className="font-serif text-xl mb-6">Monthly Revenue Analytics</h2>
-            <div className="flex items-end gap-4 h-44 pt-4">
-              {stats.monthly_sales.map((m) => (
-                <div key={m.month} className="flex-1 flex flex-col items-center gap-2">
-                  <div
-                    className="w-full bg-[#0E0E0E] transition-all"
-                    style={{ height: `${Math.min(100, (m.revenue / 100000) * 100)}%` }}
-                    title={`₹${m.revenue}`}
-                  />
-                  <span className="text-xs uppercase tracking-wider text-neutral-600">{m.month}</span>
-                </div>
-              ))}
+          {/* Charts: Monthly Revenue & Product Analytics */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-black text-white border border-black p-6">
+              <h2 className="font-serif text-xl mb-6">Monthly Revenue Analytics</h2>
+              <div className="flex items-end gap-4 h-48 pt-6 border-b border-white/20 pb-2">
+                {stats.monthly_sales.map((m) => {
+                  const pct = Math.max(15, Math.min(100, Math.round((m.revenue / 100000) * 100)));
+                  return (
+                    <div key={m.month} className="flex-1 h-full flex flex-col justify-end items-center gap-2">
+                      <span className="text-[10px] text-neutral-300">₹{(m.revenue / 1000).toFixed(0)}k</span>
+                      <div
+                        className="w-full bg-white transition-all duration-500"
+                        style={{ height: `${pct}%` }}
+                        title={`₹${m.revenue}`}
+                      />
+                      <span className="text-xs uppercase tracking-wider text-neutral-400">{m.month}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="bg-white text-black border-2 border-black p-6">
+              <h2 className="font-serif text-xl mb-6">Product Category Analytics</h2>
+              <div className="space-y-5">
+                {[
+                  { label: 'Men Collection', count: products.filter((p) => p.category_slug === 'men').length },
+                  { label: 'Women Collection', count: products.filter((p) => p.category_slug === 'women').length },
+                  { label: 'Kids Collection', count: products.filter((p) => p.category_slug === 'kids').length },
+                ].map((cat) => {
+                  const total = Math.max(1, products.length);
+                  const pct = Math.round((cat.count / total) * 100);
+                  return (
+                    <div key={cat.label}>
+                      <div className="flex justify-between text-xs uppercase tracking-wider font-medium mb-1.5">
+                        <span>{cat.label}</span>
+                        <span>{cat.count} items ({pct}%)</span>
+                      </div>
+                      <div className="w-full h-3 bg-neutral-200">
+                        <div className="h-full bg-black transition-all duration-500" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
