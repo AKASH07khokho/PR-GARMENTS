@@ -29,17 +29,11 @@ export default function AdminDashboardPage() {
       setPrUsers(u.data.pr_garments || []);
     } catch {
       setStats({
-        total_sales: 18450,
-        total_orders: 12,
-        total_customers: 8,
+        total_sales: 0,
+        total_orders: 0,
+        total_customers: 0,
         total_products: FALLBACK_PRODUCTS.length,
-        monthly_sales: [
-          { month: 'Jul', revenue: 42500 },
-          { month: 'Aug', revenue: 58900 },
-          { month: 'Sep', revenue: 64200 },
-          { month: 'Oct', revenue: 81400 },
-          { month: 'Nov', revenue: 90450 },
-        ],
+        monthly_sales: [],
         low_stock_products: [],
       });
       setProducts(FALLBACK_PRODUCTS);
