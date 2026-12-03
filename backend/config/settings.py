@@ -8,7 +8,7 @@ class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "pr_garments_dev_secret_key")
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "pr_garments_jwt_secret_key")
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(days=7)
-    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///pr_garments.db")
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL")
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/pr_garments")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads")
