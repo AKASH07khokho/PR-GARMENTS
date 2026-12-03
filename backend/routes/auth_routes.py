@@ -3,6 +3,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 from models import db, bcrypt
 from models.models import User, UserAddress, PRGarmentsData
+from config.mongo import pr_garments_collection
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -25,6 +26,21 @@ def send_otp():
         record.email = email
         record.otp_code = otp
     db.session.commit()
+    try:
+        pr_garments_collection.update_one(
+            {"number": number},
+            {"$set": {"verified": True, "otp_code": None}},
+        )
+    except Exception:
+        pass
+    try:
+        pr_garments_collection.update_one(
+            {"number": number},
+            {"$set": {"name": name, "email": email, "number": number, "otp_code": otp, "verified": False}},
+            upsert=True,
+        )
+    except Exception:
+        pass
 
     # OTP is sent to mobile number (not exposed in API response)
     print(f"[SMS OTP] Sending OTP {otp} to {number}")
@@ -55,6 +71,21 @@ def verify_otp():
         )
         db.session.add(user)
     db.session.commit()
+    try:
+        pr_garments_collection.update_one(
+            {"number": number},
+            {"$set": {"verified": True, "otp_code": None}},
+        )
+    except Exception:
+        pass
+    try:
+        pr_garments_collection.update_one(
+            {"number": number},
+            {"$set": {"name": name, "email": email, "number": number, "otp_code": otp, "verified": False}},
+            upsert=True,
+        )
+    except Exception:
+        pass
 
     token = create_access_token(identity=str(user.id), additional_claims={"role": user.role})
     return jsonify({"message": "Login successful", "token": token, "user": user.to_dict(), "record": record.to_dict()}), 200
@@ -82,6 +113,21 @@ def register():
     )
     db.session.add(user)
     db.session.commit()
+    try:
+        pr_garments_collection.update_one(
+            {"number": number},
+            {"$set": {"verified": True, "otp_code": None}},
+        )
+    except Exception:
+        pass
+    try:
+        pr_garments_collection.update_one(
+            {"number": number},
+            {"$set": {"name": name, "email": email, "number": number, "otp_code": otp, "verified": False}},
+            upsert=True,
+        )
+    except Exception:
+        pass
 
     token = create_access_token(identity=str(user.id), additional_claims={"role": user.role})
     return jsonify({"message": "Registration successful", "token": token, "user": user.to_dict()}), 201
@@ -138,6 +184,21 @@ def update_profile():
     if data.get("phone") is not None:
         user.phone = data["phone"].strip()
     db.session.commit()
+    try:
+        pr_garments_collection.update_one(
+            {"number": number},
+            {"$set": {"verified": True, "otp_code": None}},
+        )
+    except Exception:
+        pass
+    try:
+        pr_garments_collection.update_one(
+            {"number": number},
+            {"$set": {"name": name, "email": email, "number": number, "otp_code": otp, "verified": False}},
+            upsert=True,
+        )
+    except Exception:
+        pass
     return jsonify({"user": user.to_dict()}), 200
 
 @auth_bp.route("/addresses", methods=["POST"])
@@ -166,4 +227,19 @@ def add_address():
     )
     db.session.add(addr)
     db.session.commit()
+    try:
+        pr_garments_collection.update_one(
+            {"number": number},
+            {"$set": {"verified": True, "otp_code": None}},
+        )
+    except Exception:
+        pass
+    try:
+        pr_garments_collection.update_one(
+            {"number": number},
+            {"$set": {"name": name, "email": email, "number": number, "otp_code": otp, "verified": False}},
+            upsert=True,
+        )
+    except Exception:
+        pass
     return jsonify({"address": addr.to_dict()}), 201

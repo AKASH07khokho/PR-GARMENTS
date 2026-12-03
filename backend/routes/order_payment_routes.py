@@ -5,6 +5,7 @@ from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models import db
 from models.models import Order, OrderItem, Cart, CartItem, Coupon, Payment, Product, ReturnRequest, NewsletterSubscriber, Banner
+from config.mongo import orders_collection
 
 order_bp = Blueprint("orders", __name__, url_prefix="/api")
 
@@ -120,6 +121,10 @@ def create_order():
     # Clear cart
     CartItem.query.filter_by(cart_id=cart.id).delete()
     db.session.commit()
+    try:
+        orders_collection.insert_one(order.to_dict())
+    except Exception:
+        pass
 
     return jsonify({"message": "Order placed successfully", "order": order.to_dict()}), 201
 
