@@ -10,6 +10,10 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(days=7)
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL") or "sqlite:///pr_garments.db"
     MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/pr_garments")
+    SUPABASE_URL = os.getenv("SUPABASE_URL", "")
+    SUPABASE_PUBLISHABLE_KEY = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
+    SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY", "")
+    SUPABASE_JWT_KEY = os.getenv("SUPABASE_JWT_KEY", "")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads")
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5MB max upload
