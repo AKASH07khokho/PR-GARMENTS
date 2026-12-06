@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Package, ShoppingCart, Users, IndianRupee, Plus, Trash2, AlertTriangle } from 'lucide-react';
 import api from '../services/api';
+import { supabase } from '../services/supabase';
 import { FALLBACK_PRODUCTS } from '../data/fallbackProducts';
 
 export default function AdminDashboardPage() {
@@ -28,17 +29,28 @@ export default function AdminDashboardPage() {
       setOrders(o.data.orders || []);
       setPrUsers(u.data.pr_garments || []);
     } catch {
+      let supaOrders = [];
+      let supaUsers = [];
+      if (supabase) {
+        const [oRes, uRes] = await Promise.all([
+          supabase.from('orders').select('*').order('created_at', { ascending: false }),
+          supabase.from('pr_garments').select('*').order('created_at', { ascending: false }),
+        ]);
+        supaOrders = oRes.data || [];
+        supaUsers = uRes.data || [];
+      }
+      const totalSales = supaOrders.reduce((sum, o) => sum + Number(o.total_amount || 0), 0);
       setStats({
-        total_sales: 0,
-        total_orders: 0,
-        total_customers: 0,
+        total_sales: totalSales,
+        total_orders: supaOrders.length,
+        total_customers: supaUsers.length,
         total_products: FALLBACK_PRODUCTS.length,
-        monthly_sales: [],
+        monthly_sales: totalSales > 0 ? [{ month: 'Dec', revenue: totalSales }] : [],
         low_stock_products: [],
       });
       setProducts(FALLBACK_PRODUCTS);
-      setOrders([]);
-      setPrUsers([]);
+      setOrders(supaOrders);
+      setPrUsers(supaUsers);
     }
   };
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import { supabase } from '../services/supabase';
 import { useCart } from '../context/CartContext';
 
 export default function CheckoutPage() {
@@ -61,6 +62,20 @@ export default function CheckoutPage() {
       }
 
       await fetchCart();
+      if (supabase) {
+        await supabase.from('orders').insert([{
+          order_number: order.order_number,
+          customer_name: order.customer_name || 'Customer',
+          customer_phone: '9791305883',
+          shipping_address: shippingAddress,
+          payment_method: paymentMethod,
+          payment_status: order.payment_status || 'Pending',
+          order_status: order.order_status || 'Pending',
+          utr_number: utrNumber || null,
+          total_amount: finalTotal,
+          items: cartItems.map((i) => ({ name: i.product?.name, size: i.size, qty: i.quantity, price: i.product?.discount_price || i.product?.price })),
+        }]);
+      }
       navigate(`/order-confirmation/${order.order_number}`, { state: { order } });
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to place order');
